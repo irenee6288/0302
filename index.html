@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>臨床教學即時回饋系統 - 專業版</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap');
+        body {
+            background-color: #fff1f2;
+            font-family: 'Noto Sans TC', sans-serif;
+            transition: all 0.3s ease;
+        }
+        .form-container {
+            max-width: 800px;
+            margin: 2rem auto;
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 10px 40px rgba(225, 29, 72, 0.08);
+        }
+        .header-gradient {
+            background: linear-gradient(135deg, #e11d48 0%, #fb7185 100%);
+            border-radius: 24px 24px 0 0;
+        }
+        .nav-btn {
+            transition: all 0.2s;
+            border-bottom: 3px solid transparent;
+        }
+        .nav-btn.active {
+            color: #e11d48;
+            border-bottom-color: #e11d48;
+            font-weight: 700;
+        }
+        .input-focus:focus {
+            border-color: #fb7185;
+            box-shadow: 0 0 0 4px rgba(251, 113, 133, 0.15);
+            outline: none;
+        }
+        .required-star::after {
+            content: " *";
+            color: #e11d48;
+        }
+        .loading-spinner {
+            border: 4px solid rgba(225, 29, 72, 0.1);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border-left-color: #e11d48;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="p-4 md:p-6">
+
+    <div class="form-container overflow-hidden">
+        <!-- 頂部導覽列 -->
+        <nav class="flex border-b border-gray-100 bg-white sticky top-0 z-10 px-6">
+            <button onclick="switchTab('form')" id="nav-form" class="nav-btn active py-4 px-6 text-gray-500 hover:text-rose-600 flex items-center">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                填寫表單
+            </button>
+            <button onclick="switchTab('stats')" id="nav-stats" class="nav-btn py-4 px-6 text-gray-500 hover:text-rose-600 flex items-center">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002 2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                統計儀表板
+            </button>
+        </nav>
+
+        <div id="tab-form" class="tab-content">
+            <div class="header-gradient p-8 text-white relative">
+                <h1 class="text-2xl md:text-3xl font-bold mb-1">臨床教學即時回饋表</h1>
+                <p class="text-sm opacity-90">Clinical Teaching Feedback Form</p>
+            </div>
+
+            <form id="feedbackForm" class="p-6 md:p-8 space-y-8">
+                <section class="space-y-5">
+                    <h2 class="text-lg font-bold text-rose-800 border-l-4 border-rose-500 pl-3">區塊一：教師與教學資訊</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-1.5 required-star">回饋日期</label>
+                            <input type="date" name="feedbackDate" id="feedbackDate" class="w-full border border-gray-200 rounded-xl p-3 input-focus" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-1.5 required-star">教師姓名</label>
+                            <input type="text" name="teacherName" placeholder="請輸入您的姓名" class="w-full border border-gray-200 rounded-xl p-3 input-focus" required>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1.5 required-star">科別</label>
+                        <select name="department" class="w-full border border-gray-200 rounded-xl p-3 bg-white input-focus" required>
+                            <option value="">請選擇科別</option>
+                            <option>內科</option><option>外科</option><option>兒科</option><option>婦產科</option>
+                            <option>急診醫學科</option><option>家庭醫學科</option><option>精神科</option><option>骨科</option>
+                            <option>眼科</option><option>耳鼻喉科</option><option>皮膚科</option><option>泌尿科</option>
+                            <option>神經科</option><option>神經外科</option><option>復健科</option><option>麻醉科</option>
+                            <option>放射科</option><option>病理科</option><option>核醫科</option><option>整形外科</option>
+                            <option>胸腔外科</option><option>心臟外科</option><option>腫瘤醫學部</option><option>基因醫學部</option>
+                            <option>牙科</option><option>藥劑部</option><option>護理部</option><option>營養室</option><option>其他</option>
+                        </select>
+                    </div>
+                </section>
+
+                <section class="bg-rose-50/50 p-6 rounded-2xl border border-rose-100 space-y-5">
+                    <h2 class="text-lg font-bold text-rose-800 border-l-4 border-rose-500 pl-3">區塊二：選擇學員</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-1.5 required-star">學員姓名</label>
+                            <select name="studentName" id="studentSelect" class="w-full border border-gray-200 rounded-xl p-3 bg-white input-focus" required onchange="updateLevel()">
+                                <option value="">-- 請選擇學員 --</option>
+                                <option data-level="PGY1">王小明</option>
+                                <option data-level="Intern">李小華</option>
+                                <option data-level="R2">張大方</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-1.5 opacity-60">學員層級 (自動)</label>
+                            <input type="text" name="studentLevel" id="studentLevel" readonly placeholder="系統自動帶入" class="w-full border border-gray-200 rounded-xl p-3 bg-gray-50 text-gray-400 cursor-not-allowed outline-none">
+                        </div>
+                    </div>
+                </section>
+
+                <section class="space-y-6">
+                    <h2 class="text-lg font-bold text-rose-800 border-l-4 border-rose-500 pl-3">區塊三：回饋意見</h2>
+                    <div class="space-y-2">
+                        <label class="block text-sm font-semibold text-gray-700 required-star">表現優良的地方</label>
+                        <textarea name="strength" rows="3" placeholder="請具體描述優點..." class="w-full border border-gray-200 rounded-xl p-3 input-focus" required></textarea>
+                    </div>
+                    <div class="space-y-2">
+                        <label class="block text-sm font-semibold text-gray-700 required-star">可以改進的地方</label>
+                        <textarea name="weakness" rows="3" placeholder="請提供改進建議..." class="w-full border border-gray-200 rounded-xl p-3 input-focus" required></textarea>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center">
+                            <label class="block text-sm font-semibold text-gray-700 required-star">整體評分</label>
+                            <span id="scoreVal" class="text-rose-600 font-bold">3 / 5</span>
+                        </div>
+                        <input type="range" name="score" min="1" max="5" step="1" value="3" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-rose-600" oninput="document.getElementById('scoreVal').innerText = this.value + ' / 5'">
+                    </div>
+                    <button type="submit" id="submitBtn" class="w-full bg-rose-600 hover:bg-rose-700 text-white font-bold py-4 px-4 rounded-2xl shadow-lg transform transition active:scale-[0.98] flex items-center justify-center">
+                        提交回饋紀錄
+                    </button>
+                </section>
+            </form>
+        </div>
+
+        <div id="tab-stats" class="tab-content hidden p-6 md:p-8 space-y-6">
+            <div id="stats-loader" class="flex flex-col items-center justify-center py-20 space-y-4">
+                <div class="loading-spinner"></div>
+                <p class="text-rose-400 text-sm font-medium">正在從雲端讀取統計資料...</p>
+            </div>
+
+            <div id="stats-content" class="hidden space-y-8">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="bg-rose-50 p-6 rounded-2xl border border-rose-100 text-center shadow-sm">
+                        <p class="text-rose-500 text-sm font-medium">總回饋筆數</p>
+                        <p id="stat-total" class="text-3xl font-bold text-rose-800 mt-1">0</p>
+                    </div>
+                    <div class="bg-orange-50 p-6 rounded-2xl border border-orange-100 text-center shadow-sm">
+                        <p class="text-orange-500 text-sm font-medium">今日新增</p>
+                        <p id="stat-today" class="text-3xl font-bold text-orange-800 mt-1">0</p>
+                    </div>
+                    <div class="bg-blue-50 p-6 rounded-2xl border border-blue-100 text-center shadow-sm">
+                        <p class="text-blue-500 text-sm font-medium">最常出現科別</p>
+                        <p id="stat-top-dept" class="text-xl font-bold text-blue-800 mt-1 truncate">-</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm min-h-[300px] flex flex-col">
+                        <h3 class="text-sm font-bold text-gray-600 mb-4 flex items-center">
+                            <span class="w-2 h-2 bg-rose-500 rounded-full mr-2"></span>各科別回饋分佈
+                        </h3>
+                        <div class="flex-grow relative">
+                            <canvas id="deptChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm min-h-[300px] flex flex-col">
+                        <h3 class="text-sm font-bold text-gray-600 mb-4 flex items-center">
+                            <span class="w-2 h-2 bg-pink-400 rounded-full mr-2"></span>學員層級比例
+                        </h3>
+                        <div class="flex-grow relative flex items-center justify-center">
+                            <div class="w-full max-w-[200px]">
+                                <canvas id="levelChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="successModal" class="fixed inset-0 bg-black/60 hidden flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-3xl p-8 max-w-sm w-full text-center shadow-2xl">
+            <div class="w-16 h-16 bg-green-100 text-green-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+            </div>
+            <h3 class="text-xl font-bold text-gray-900 mb-2">提交成功！</h3>
+            <p class="text-gray-500 mb-6 text-sm">資料已寫入雲端試算表。</p>
+            <button onclick="location.reload()" class="w-full bg-rose-600 text-white py-3 rounded-xl font-bold hover:bg-rose-700">完成</button>
+        </div>
+    </div>
+
+    <script>
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycby69ZvuDFvIV7B4dV73Dy8uMP3P6RXR3zLelhFCZHDGwYNyLmpKfsWK_ot1yBxb3cOm/exec";
+        let deptChartInstance = null;
+        let levelChartInstance = null;
+
+        window.onload = function() {
+            document.getElementById('feedbackDate').value = new Date().toISOString().split('T')[0];
+        };
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(`tab-${tab}`).classList.remove('hidden');
+            document.getElementById(`nav-${tab}`).classList.add('active');
+            if (tab === 'stats') fetchAndRenderStats();
+        }
+
+        async function fetchAndRenderStats() {
+            const loader = document.getElementById('stats-loader');
+            const content = document.getElementById('stats-content');
+            loader.classList.remove('hidden');
+            content.classList.add('hidden');
+
+            try {
+                // 使用 fetch 時強迫不帶認證，避免觸發 Google 的帳號切換/登入提示
+                const response = await fetch(SCRIPT_URL, {
+                    method: 'GET',
+                    mode: 'cors',
+                    credentials: 'omit' 
+                });
+
+                if (!response.ok) throw new Error("網路請求失敗: " + response.status);
+
+                const text = await response.text();
+                
+                // 檢查是否回傳了 HTML 頁面 (表示被導向登入頁面)
+                if (text.includes('<!DOCTYPE') || text.includes('<html') || text.includes('goog-doc-body')) {
+                    throw new Error("抓取到的是 Google 的 HTML 提示頁面。請確認 Apps Script 已重新『部署為新版本』且存取權設為『所有人 (Anyone)』。");
+                }
+
+                let data;
+                try {
+                    data = JSON.parse(text);
+                } catch (e) {
+                    throw new Error("回傳格式非 JSON，可能 Script 未正確使用 ContentService。");
+                }
+                
+                processData(data);
+                loader.classList.add('hidden');
+                content.classList.remove('hidden');
+            } catch (error) {
+                console.error("Load Stats Error:", error);
+                alert("統計載入失敗！\n\n原因：" + error.message + "\n\n💡 解決方案：\n1. 回到 Google Apps Script 畫面。\n2. 點擊「部署」->「管理部署」。\n3. 點擊鉛筆圖示編輯，版本選「新版本」，存取權選「所有人」。\n4. 再次點擊部署後重新執行此頁面。");
+            }
+        }
+
+        function processData(data) {
+            let finalData = Array.isArray(data) ? data : (data && data.data ? data.data : []);
+            
+            if (finalData.length === 0) {
+                document.getElementById('stat-total').innerText = 0;
+                document.getElementById('stat-today').innerText = 0;
+                document.getElementById('stat-top-dept').innerText = "尚無資料";
+                return;
+            }
+
+            const total = finalData.length;
+            const todayStr = new Date().toISOString().split('T')[0];
+            const todayCount = finalData.filter(item => String(item['回饋日期']).includes(todayStr)).length;
+            
+            const deptCounts = {};
+            const levelCounts = {};
+            
+            finalData.forEach(item => {
+                const d = item['科別'] || '未填寫';
+                const l = item['學員層級'] || '其他';
+                deptCounts[d] = (deptCounts[d] || 0) + 1;
+                levelCounts[l] = (levelCounts[l] || 0) + 1;
+            });
+
+            const deptKeys = Object.keys(deptCounts);
+            const topDept = deptKeys.length > 0 ? deptKeys.reduce((a, b) => deptCounts[a] > deptCounts[b] ? a : b) : "-";
+
+            document.getElementById('stat-total').innerText = total;
+            document.getElementById('stat-today').innerText = todayCount;
+            document.getElementById('stat-top-dept').innerText = topDept;
+
+            const deptCtx = document.getElementById('deptChart').getContext('2d');
+            if (deptChartInstance) deptChartInstance.destroy();
+            deptChartInstance = new Chart(deptCtx, {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(deptCounts),
+                    datasets: [{
+                        label: '回饋筆數',
+                        data: Object.values(deptCounts),
+                        backgroundColor: 'rgba(225, 29, 72, 0.6)',
+                        borderColor: '#e11d48',
+                        borderWidth: 1,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true, ticks: { stepSize: 1, precision: 0 } } }
+                }
+            });
+
+            const levelCtx = document.getElementById('levelChart').getContext('2d');
+            if (levelChartInstance) levelChartInstance.destroy();
+            levelChartInstance = new Chart(levelCtx, {
+                type: 'pie',
+                data: {
+                    labels: Object.keys(levelCounts),
+                    datasets: [{
+                        data: Object.values(levelCounts),
+                        backgroundColor: ['#fb7185', '#fda4af', '#f43f5e', '#be123c', '#e11d48'],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } }
+                }
+            });
+        }
+
+        function updateLevel() {
+            const select = document.getElementById('studentSelect');
+            const level = select.options[select.selectedIndex].getAttribute('data-level') || '';
+            document.getElementById('studentLevel').value = level;
+        }
+
+        document.getElementById('feedbackForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const btn = document.getElementById('submitBtn');
+            btn.disabled = true;
+            btn.innerText = "傳送中...";
+            const params = new URLSearchParams(new FormData(this));
+            fetch(SCRIPT_URL, { method: 'POST', mode: 'no-cors', body: params })
+            .then(() => { document.getElementById('successModal').classList.remove('hidden'); })
+            .catch(() => { alert("連線錯誤"); btn.disabled = false; btn.innerText = "提交回饋紀錄"; });
+        });
+    </script>
+</body>
+</html>
